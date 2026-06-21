@@ -4,6 +4,7 @@ namespace The_Night_Watch
 {
     public class Player
     {
+        Random rng = new Random();
         // properties
         public int Health { get; private set; }
         public int Energy { get; private set; }
@@ -21,6 +22,10 @@ namespace The_Night_Watch
         }
 
         //Methods
+        public int RollAttack()
+        {
+            return rng.Next(10, 21); // Random damage between 10 and 20
+        }
         public void TakeDamage(int amount)
         {
             Health -= amount;
@@ -72,6 +77,20 @@ namespace The_Night_Watch
         public void IncorrectEntry()
         {
             Energy -= 10;
+            if (Energy < 0)
+            {
+                Energy = 0;
+            }
+        }
+
+        public void Flee(int healthPenalty, int energyPenalty)
+        {
+            Health -= healthPenalty;
+            if (Health < 0)
+            {
+                Health = 0;
+            }
+            Energy -= energyPenalty;
             if (Energy < 0)
             {
                 Energy = 0;

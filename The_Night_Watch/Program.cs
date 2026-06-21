@@ -13,6 +13,7 @@ namespace The_Night_Watch
             Map courtyard = new Map(5, 5); // Create a 5x5 grid map
             int potionX = rng.Next(0, courtyard.Width); // Random X position for the potion
             int potionY = rng.Next(0, courtyard.Height); // Random Y position for the potion
+            Enemy monster = new Enemy(); // Create an enemy instance
 
             // stops a potion from spawning on the player at the start of the game
             while (potionX == player.X && potionY == player.Y)
@@ -91,12 +92,51 @@ namespace The_Night_Watch
                             int encounter = rng.Next(1, 11);
                             if (encounter <= 2)
                             {
-                                Console.WriteLine("A monster lunges from the shadows! You take damage.");
-                                player.TakeDamage(rng.Next(5, 16)); // Random damage between 5 and 15
-                            }
-                            if (player.IsDead())
-                            {
-                                break; // Exit the patrol loop if the player is dead
+                                Console.WriteLine("A monster lunges from the shadows!");
+                                Enemy currentEnemy = new Enemy(); // Create an enemy instance for this fight
+
+                                while (player.Health > 0 && currentEnemy.IsAlive())
+                                {
+                                    Console.WriteLine($"[FIGHT] Your Health: {player.Health} | Enemy Health: {currentEnemy.Health}");
+                                    Console.WriteLine("Do you want to [A]ttack or [R]un?");
+                                    string fightChoice = Console.ReadLine();
+                                    if (fightChoice.Equals("A", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        Console.WriteLine("You attack the monster!");
+                                        currentEnemy.TakeDamage(player.RollAttack());
+
+                                        if (currentEnemy.IsAlive())
+                                        {
+                                            Console.WriteLine("The monster attacks you!");
+                                            player.TakeDamage(currentEnemy.Damage);
+                                        }
+                                    }
+                                    else if (fightChoice.Equals("R", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        Console.WriteLine("You run away from the monster!");
+                                        // TODO: link to the difficulty state when that has been implemented
+                                        //Easy = (healthPenalty: 0, energyPenalty: 10) Normal = (healthPenalty: 10, energyPenalty: 20) Hard = (healthPenalty: 20, energyPenalty: 30)
+                                        int tempHealthPenalty = 10; // Placeholder for difficulty state
+                                        int tempEnergyPenalty = 20; // Placeholder for difficulty state
+                                        player.Flee(tempHealthPenalty, tempEnergyPenalty);
+                                        Console.WriteLine($"You lost {tempHealthPenalty} health and {tempEnergyPenalty} energy while fleeing.");
+                                        break; // Exit the fight loop
+                                    }
+                                    else
+                                    {
+                                        Console.WriteLine("Invalid choice. The monster takes advantage of your hesitation!");
+                                        player.TakeDamage(currentEnemy.Damage);
+                                    }
+                                }
+                                if (!currentEnemy.IsAlive())
+                                {
+                                    Console.WriteLine("You have defeated the monster!");
+                                }
+
+                                if (player.IsDead())
+                                {
+                                    break; // Exit the patrol loop if the player is dead
+                                }
                             }
                         }
                         if (player.Energy == 0)
@@ -150,3 +190,4 @@ namespace The_Night_Watch
 
     }
 }
+        
